@@ -34,10 +34,17 @@ export async function getJson<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+function staticPath(file: string): string {
+  const base = import.meta.env.BASE_URL || "/";
+  return `${base}${file.replace(/^\//, "")}`;
+}
+
 export function feedPath(mode: DataMode): string {
-  return `/api/feed?mode=${mode}`;
+  if (mode === "sample") return staticPath("data/feed.json");
+  return "/api/feed?mode=live";
 }
 
 export function technicalsPath(symbol: string, mode: DataMode): string {
-  return `/api/technicals/${encodeURIComponent(symbol)}?mode=${mode}`;
+  if (mode === "sample") return staticPath(`data/technicals/${symbol}.json`);
+  return `/api/technicals/${encodeURIComponent(symbol)}?mode=live`;
 }

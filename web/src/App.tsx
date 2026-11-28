@@ -22,7 +22,9 @@ function loadSet(key: string): Record<string, boolean> {
 }
 
 export function App() {
-  const [mode, setMode] = useState<DataMode>("live");
+  const [mode, setMode] = useState<DataMode>(
+    import.meta.env.VITE_DATA === "static" ? "sample" : "live",
+  );
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [lane, setLane] = useState<Lane>("for-you");
   const [query, setQuery] = useState("");
@@ -68,7 +70,13 @@ export function App() {
         if (!cancel) setFeed(payload);
       })
       .catch((reason: Error) => {
-        if (!cancel) setError(reason.message);
+        if (!cancel) {
+          setError(
+            import.meta.env.VITE_DATA === "static"
+              ? "API Live is not hosted on GitHub Pages. Sample data is the published feed."
+              : `${reason.message}. Start the API on port 8000, or switch to sample data.`,
+          );
+        }
       })
       .finally(() => {
         if (!cancel) setLoading(false);
@@ -184,11 +192,7 @@ export function App() {
           {loading ? "Fetching wires and quotes…" : `Showing ${visible.length} briefs`}
           {feed?.mode === "live" && feed.fetchedAt ? ` · ${feed.sources.filter((source) => source.ok).length} sources live` : ""}
         </p>
-        {error && (
-          <p className="banner">
-            {error}. Start the API on port 8000, or switch to sample data.
-          </p>
-        )}
+        {error && <p className="banner">{error}</p>}
         {feed?.quoteErrors?.length ? (
           <p className="banner">
             Quote feed missed {feed.quoteErrors.map((item) => item.symbol).join(", ")}.
